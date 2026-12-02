@@ -200,11 +200,54 @@ a { transition: color var(--dur) var(--ease); }
   #block-boutonpouraffichernavigation { display: none !important; }
 }
 @media (max-width: 767px) {
+  html,
+  body.path-frontpage,
+  body {
+    overflow-x: clip !important;
+    max-width: 100% !important;
+  }
+
   /* Mobile : bouton "Navigation" visible, nav se replie */
   .region-header { flex-wrap: wrap !important; padding: 6px 12px !important; }
-  #block-boutonpouraffichernavigation { display: block !important; order: 2; }
+  #block-boutonpouraffichernavigation { display: block !important; order: 2; margin-left: auto !important; }
   #block-bobee-branding { order: 1; }
   nav#block-menubobee { order: 3; width: 100%; }
+
+  .region-secondary-menu { padding: 8px 12px !important; }
+  #block-blocpourtelephoneetemail .field__item {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px 10px !important;
+  }
+  #ensemble_preinscription { margin-left: 0 !important; width: 100% !important; justify-content: center !important; }
+  #ensemble_email p,
+  #ensemble_telephone p { white-space: normal !important; text-align: center !important; }
+
+  nav#block-menubobee:not(.cpb-nav-mobile-open) { display: none !important; }
+  nav#block-menubobee.cpb-nav-mobile-open { display: block !important; }
+
+  nav#block-menubobee ul.menu {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 4px !important;
+  }
+  nav#block-menubobee ul.menu > .menu-item > span,
+  nav#block-menubobee ul.menu > .menu-item > a {
+    white-space: normal !important;
+    text-align: left !important;
+  }
+  nav#block-menubobee ul.menu > .menu-item--expanded > ul.menu {
+    position: static !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    padding: 0 0 8px 12px !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
 }
 
 nav#block-menubobee .menu-toggle-target,
@@ -328,6 +371,26 @@ nav#block-menubobee .menu-item--expanded > ul.menu .menu-item a:hover {
   margin-bottom: 28px !important;
 }
 #flexslider-1 img { border-radius: 0 !important; }
+
+#flexslider-1:not(.flexslider-initialized):not(.cpb-hero-fallback) .slides > li:not(:first-child) {
+  display: none !important;
+}
+
+#flexslider-1.cpb-hero-fallback {
+  position: relative !important;
+  max-height: min(52vw, 400px) !important;
+}
+#flexslider-1.cpb-hero-fallback .slides > li {
+  width: 100% !important;
+  margin: 0 !important;
+  float: none !important;
+}
+#flexslider-1.cpb-hero-fallback .slides > li:not(:first-child) {
+  display: none;
+}
+#flexslider-1 .flex-viewport {
+  max-height: min(52vw, 400px) !important;
+}
 
 .flex-direction-nav a {
   border-radius: 50% !important;
