@@ -267,110 +267,105 @@
     });
   }
 
-  var ISSUE_URL = {
-    "1": "/page-drapeau/langues/tendances-latines/numero-1.html",
-    "2": "/page-drapeau/langues/tendances-latines/numero-2.html"
-  };
-  var pageCache = {};
+  var PAGE_SRC = "/sites/default/files/latin/pages/page-";
+  var JOURNAL = [
+    { n: 1, label: "Couverture" },
+    { n: 2, label: "Édito" },
+    { n: 3, label: "Publicité" },
+    { n: 4, label: "Pompéi" },
+    { n: 5, label: "Mythologie" },
+    { n: 6, label: "Publicité" },
+    { n: 7, label: "Architecture" },
+    { n: 8, label: "Publicité" },
+    { n: 9, label: "Le latin dans notre langue" },
+    { n: 10, label: "Publicité" },
+    { n: 11, label: "Jeux" },
+    { n: 12, label: "Corrigés" },
+    { n: 13, label: "N° II, juin 2027" }
+  ];
   var viewer = null;
   var openToken = 0;
   var viewState = { pages: [], index: 0, turning: false, opener: null };
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
+  function pageSrc(n) {
+    return PAGE_SRC + (n < 10 ? "0" : "") + n + ".png";
   }
 
-  function textOf(doc, selector) {
-    var el = doc.querySelector(selector);
-    return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+  function spreadsFrom(pages) {
+    var spreads = [];
+    for (var i = 0; i < pages.length; i += 2) {
+      var pair = pages.slice(i, i + 2);
+      var title = pair.length === 2
+        ? pair[0].label + " · " + pair[1].label
+        : pair[0].label;
+      spreads.push({ title: title, pages: pair });
+    }
+    return spreads;
   }
 
-  function pagesFromHtml(html, withCover) {
-    var doc = new DOMParser().parseFromString(html, "text/html");
-    var pages = [].slice.call(doc.querySelectorAll("article.latin-article, article.latin-edito")).map(function (article) {
-      var heading = article.querySelector("h2");
-      return {
-        id: article.id || "",
-        title: heading ? heading.textContent.replace(/\s+/g, " ").trim() : "Tendances Latines",
-        html: article.outerHTML
-      };
-    });
-    if (!withCover || !pages.length) return pages;
-    var items = pages.map(function (page, index) {
-      return "<li><button type=\"button\" data-latin-goto=\"" + (index + 1) + "\">" + escapeHtml(page.title) + "</button></li>";
-    }).join("");
-    var cover = {
-      id: "couverture",
-      title: textOf(doc, ".latin-titleblock h1") || "Tendances Latines",
-      html:
-        '<article class="latin-article latin-cover">' +
-        '<img src="/sites/default/files/latin/laurier.png" alt="">' +
-        '<p class="latin-kicker">Le journal de latin du collège Bobée</p>' +
-        "<h2>" + escapeHtml(textOf(doc, ".latin-titleblock h1") || "Tendances Latines") + "</h2>" +
-        '<p class="latin-journal">' + escapeHtml(textOf(doc, ".latin-journal")) + "</p>" +
-        '<p class="latin-tagline">' + escapeHtml(textOf(doc, ".latin-tagline")) + "</p>" +
-        "<ol>" + items + "</ol></article>"
-    };
-    return [cover].concat(pages);
+  function journalSpreads() {
+    return spreadsFrom(JOURNAL);
   }
 
-  function loadPages(url, withCover) {
-    var key = url + (withCover ? "#cover" : "");
-    if (pageCache[key]) return Promise.resolve(pageCache[key]);
-    return fetch(url).then(function (response) {
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      return response.text();
-    }).then(function (html) {
-      var pages = pagesFromHtml(html, withCover);
-      pageCache[key] = pages;
-      return pages;
-    });
+  var flipSound = null;
+
+  function playFlip() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!flipSound) flipSound = new Audio("/sites/default/files/latin/page-turn.wav");
+    try {
+      flipSound.currentTime = 0;
+      var pending = flipSound.play();
+      if (pending && pending.catch) pending.catch(function () {});
+    } catch (error) {}
   }
 
   function ensureViewer() {
     if (viewer) return viewer;
+    var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var arrowNext = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var root = document.createElement("div");
     root.className = "latin-lb";
     root.hidden = true;
     root.innerHTML =
       '<div class="latin-lb-overlay" data-latin-close></div>' +
-      '<div class="latin-lb-frame" role="dialog" aria-modal="true" aria-labelledby="latin-lb-title" tabindex="-1">' +
-      '<div class="latin-lb-stage"><div class="latin-lb-deck"></div></div>' +
-      '<div class="latin-lb-bar">' +
-      '<button type="button" class="latin-lb-prev" aria-label="Page précédente"></button>' +
-      '<button type="button" class="latin-lb-next" aria-label="Page suivante"></button>' +
-      '<span class="latin-lb-count"></span>' +
-      '<span class="latin-lb-title" id="latin-lb-title"></span>' +
-      '<button type="button" class="latin-lb-close" data-latin-close aria-label="Fermer"></button>' +
-      "</div></div>";
+      '<div class="latin-lb-stage" role="dialog" aria-modal="true" aria-labelledby="latin-lb-title">' +
+      '<div class="latin-lb-deck"><div class="latin-book">' +
+      '<div class="latin-sheet latin-left"></div>' +
+      '<div class="latin-sheet latin-right"></div>' +
+      '<div class="latin-flip"><div class="latin-face latin-front"></div><div class="latin-face latin-back"></div></div>' +
+      "</div></div></div>" +
+      '<button type="button" class="latin-lb-side latin-lb-prev" aria-label="Deux pages précédentes">' + arrow + "</button>" +
+      '<button type="button" class="latin-lb-side latin-lb-next" aria-label="Deux pages suivantes">' + arrowNext + "</button>" +
+      '<button type="button" class="latin-lb-close" data-latin-close aria-label="Fermer">×</button>' +
+      '<p class="latin-lb-count"></p>' +
+      '<p class="latin-lb-title" id="latin-lb-title"></p>';
     document.body.appendChild(root);
     viewer = {
       root: root,
-      stage: root.querySelector(".latin-lb-deck"),
+      book: root.querySelector(".latin-book"),
+      left: root.querySelector(".latin-left"),
+      right: root.querySelector(".latin-right"),
+      flip: root.querySelector(".latin-flip"),
+      front: root.querySelector(".latin-front"),
+      back: root.querySelector(".latin-back"),
       count: root.querySelector(".latin-lb-count"),
       title: root.querySelector(".latin-lb-title"),
       prev: root.querySelector(".latin-lb-prev"),
-      next: root.querySelector(".latin-lb-next"),
-      frame: root.querySelector(".latin-lb-frame")
+      next: root.querySelector(".latin-lb-next")
     };
     root.addEventListener("click", function (event) {
       if (event.target.closest("[data-latin-close]")) closeViewer();
-      var jump = event.target.closest("[data-latin-goto]");
-      if (jump) {
-        var target = parseInt(jump.getAttribute("data-latin-goto"), 10);
-        goTo(target);
-      }
     });
     viewer.prev.addEventListener("click", function () { goTo(viewState.index - 1); });
     viewer.next.addEventListener("click", function () { goTo(viewState.index + 1); });
+    viewer.left.addEventListener("click", function () { goTo(viewState.index - 1); });
+    viewer.right.addEventListener("click", function () { goTo(viewState.index + 1); });
     var touch = null;
-    viewer.stage.addEventListener("touchstart", function (event) {
+    viewer.book.addEventListener("touchstart", function (event) {
       var point = event.changedTouches[0];
       touch = { x: point.clientX, y: point.clientY };
     }, { passive: true });
-    viewer.stage.addEventListener("touchend", function (event) {
+    viewer.book.addEventListener("touchend", function (event) {
       if (!touch) return;
       var point = event.changedTouches[0];
       var dx = point.clientX - touch.x;
@@ -383,55 +378,81 @@
   }
 
   function updateBar() {
-    var page = viewState.pages[viewState.index];
-    viewer.count.textContent = (viewState.index + 1) + " sur " + viewState.pages.length;
-    viewer.title.textContent = page ? page.title : "";
+    var spread = viewState.pages[viewState.index];
+    var nums = spread ? spread.pages.map(function (page) { return page.n; }) : [];
+    var lastSpread = viewState.pages[viewState.pages.length - 1];
+    var total = lastSpread ? lastSpread.pages[lastSpread.pages.length - 1].n : nums.length;
+    viewer.count.textContent = nums.length ? nums.join(" – ") + " / " + total : "";
+    viewer.title.textContent = spread ? spread.title : "";
     viewer.prev.disabled = viewState.index <= 0;
     viewer.next.disabled = viewState.index >= viewState.pages.length - 1;
   }
 
-  function placePage(index) {
-    var page = viewState.pages[index];
-    var leaf = document.createElement("div");
-    leaf.className = "latin-lb-leaf";
-    leaf.innerHTML = page ? page.html : "";
-    initGrid(leaf);
-    viewer.stage.appendChild(leaf);
-    return leaf;
+  function paintFace(el, page) {
+    if (!page) {
+      el.style.backgroundImage = "";
+      el.classList.add("is-empty");
+      return;
+    }
+    el.classList.remove("is-empty");
+    el.style.backgroundImage = 'url("' + pageSrc(page.n) + '")';
+  }
+
+  function pairOf(index) {
+    var spread = viewState.pages[index];
+    var pages = spread ? spread.pages : [];
+    return { left: pages[0] || null, right: pages[1] || null };
+  }
+
+  function showStill(index) {
+    var pair = pairOf(index);
+    paintFace(viewer.left, pair.left);
+    paintFace(viewer.right, pair.right);
+    viewer.flip.className = "latin-flip";
+    viewState.index = index;
+    viewState.turning = false;
+    updateBar();
   }
 
   function showPage(index, direction) {
     if (!viewState.pages.length) return;
     index = Math.max(0, Math.min(viewState.pages.length - 1, index));
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var current = viewer.stage.querySelector(".latin-lb-leaf:not(.turn-next):not(.turn-prev)");
-    if (!current || !direction || reduce) {
-      viewer.stage.innerHTML = "";
-      placePage(index);
-      viewState.index = index;
-      viewState.turning = false;
-      updateBar();
+    if (!direction || reduce || !viewer.left.style.backgroundImage) {
+      showStill(index);
       return;
     }
     if (viewState.turning || index === viewState.index) return;
+    var from = pairOf(viewState.index);
+    var to = pairOf(index);
     viewState.turning = true;
-    var incoming = placePage(index);
-    if (direction === "prev") incoming.classList.add("is-from-right");
-    incoming.classList.add("latin-lb-under");
-    viewer.stage.insertBefore(incoming, current);
-    current.classList.add(direction === "next" ? "turn-next" : "turn-prev");
+    playFlip();
+    if (direction === "next") {
+      paintFace(viewer.left, from.left);
+      paintFace(viewer.right, to.right);
+      paintFace(viewer.front, from.right);
+      paintFace(viewer.back, to.left);
+      viewer.flip.className = "latin-flip is-next";
+    } else {
+      paintFace(viewer.left, to.left);
+      paintFace(viewer.right, from.right);
+      paintFace(viewer.front, from.left);
+      paintFace(viewer.back, to.right);
+      viewer.flip.className = "latin-flip is-prev";
+    }
     var finished = false;
     function done() {
       if (finished) return;
       finished = true;
-      current.remove();
-      incoming.classList.remove("latin-lb-under", "is-from-right");
-      viewState.index = index;
-      viewState.turning = false;
-      updateBar();
+      viewer.flip.removeEventListener("animationend", onEnd);
+      showStill(index);
     }
-    current.addEventListener("animationend", done);
-    window.setTimeout(done, 900);
+    function onEnd(event) {
+      if (event.target !== viewer.flip) return;
+      done();
+    }
+    viewer.flip.addEventListener("animationend", onEnd);
+    window.setTimeout(done, 980);
   }
 
   function goTo(index) {
@@ -444,7 +465,7 @@
     if (!viewer || viewer.root.hidden) return;
     openToken += 1;
     viewer.root.hidden = true;
-    viewer.stage.innerHTML = "";
+    viewer.flip.className = "latin-flip";
     viewState.pages = [];
     viewState.turning = false;
     document.body.style.overflow = "";
@@ -454,36 +475,31 @@
   function openFromTrigger(trigger) {
     var mode = trigger.getAttribute("data-latin-view");
     var issue = trigger.getAttribute("data-latin-issue") || "1";
-    var start = trigger.getAttribute("data-latin-start") || "";
-    var withCover = mode === "issue" && issue === "1";
-    var url = ISSUE_URL[issue] || ISSUE_URL["1"];
+    var startPage = parseInt(trigger.getAttribute("data-latin-page") || "1", 10);
     var box = ensureViewer();
-    var token = ++openToken;
+    openToken += 1;
     viewState.opener = trigger;
-    viewState.pages = [];
     viewState.turning = false;
-    box.stage.innerHTML = '<div class="latin-lb-leaf"><p class="latin-lb-loading">Ouverture…</p></div>';
-    box.count.textContent = "";
-    box.title.textContent = "";
+    viewState.pages = mode === "issue" && issue === "2"
+      ? spreadsFrom(JOURNAL.filter(function (page) { return page.n === 13; }))
+      : journalSpreads();
+    var index = 0;
+    if (mode === "articles" && startPage) {
+      viewState.pages.forEach(function (spread, i) {
+        spread.pages.forEach(function (page) {
+          if (page.n === startPage) index = i;
+        });
+      });
+    }
     box.root.hidden = false;
     document.body.style.overflow = "hidden";
-    box.frame.focus();
-    loadPages(url, withCover).then(function (pages) {
-      if (token !== openToken) return;
-      if (!pages.length) throw new Error("vide");
-      viewState.pages = pages;
-      viewState.turning = false;
-      var index = 0;
-      if (mode === "articles" && start) {
-        pages.forEach(function (page, i) {
-          if (page.id === start) index = i;
-        });
-      }
-      box.stage.innerHTML = "";
-      showPage(index);
-    }).catch(function () {
-      if (token !== openToken) return;
-      box.stage.innerHTML = '<div class="latin-lb-leaf"><p class="latin-lb-error">Le document n’a pas pu s’ouvrir.</p></div>';
+    box.left.style.backgroundImage = "";
+    showStill(index);
+    viewState.pages.forEach(function (spread) {
+      spread.pages.forEach(function (page) {
+        var img = new Image();
+        img.src = pageSrc(page.n);
+      });
     });
   }
 
