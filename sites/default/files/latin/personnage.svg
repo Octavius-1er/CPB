@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Personnage du robot latin">
+  <circle cx="64" cy="64" r="62" fill="#3e5f46"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#c59b32" stroke-width="3"/>
+  <path d="M34 70c6-22 10-34 22-42" fill="none" stroke="#d4af4a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M94 70c-6-22-10-34-22-42" fill="none" stroke="#d4af4a" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="30" cy="62" rx="6" ry="9" fill="#d4af4a" transform="rotate(-30 30 62)"/>
+  <ellipse cx="38" cy="48" rx="6" ry="9" fill="#e6c56a" transform="rotate(-12 38 48)"/>
+  <ellipse cx="98" cy="62" rx="6" ry="9" fill="#d4af4a" transform="rotate(30 98 62)"/>
+  <ellipse cx="90" cy="48" rx="6" ry="9" fill="#e6c56a" transform="rotate(12 90 48)"/>
+  <rect x="40" y="36" width="48" height="44" rx="16" fill="#fff8ec" stroke="#1e3025" stroke-width="2.4"/>
+  <line x1="64" y1="36" x2="64" y2="20" stroke="#fff8ec" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="18" r="5.5" fill="#c59b32" stroke="#fff8ec" stroke-width="1.6"/>
+  <rect x="50" y="50" width="9" height="12" rx="4.5" fill="#1e3025"/>
+  <rect x="69" y="50" width="9" height="12" rx="4.5" fill="#1e3025"/>
+  <circle cx="53.2" cy="53.2" r="1.8" fill="#fff"/>
+  <circle cx="72.2" cy="53.2" r="1.8" fill="#fff"/>
+  <path d="M54 68c3.2 5 16.8 5 20 0" fill="none" stroke="#7a2430" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M46 86h36l8 24H38z" fill="#f4efe2"/>
+  <path d="M52 96h24" stroke="#c59b32" stroke-width="3" stroke-linecap="round"/>
+  <rect x="57" y="100" width="14" height="10" rx="2" fill="#fff" stroke="#7a2430" stroke-width="1.4"/>
+  <path d="M60 104h8M60 107h6" stroke="#7a2430" stroke-width="1" stroke-linecap="round"/>
+</svg>
