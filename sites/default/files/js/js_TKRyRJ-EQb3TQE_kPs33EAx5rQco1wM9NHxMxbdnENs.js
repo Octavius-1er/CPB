@@ -503,13 +503,8 @@ document.documentElement.className += ' js';
     if (!root) return;
     var slides = root.querySelectorAll(".slides > li");
     if (!slides.length) return;
-    if (window.jQuery && jQuery.fn.flexslider && !root.classList.contains("flexslider-initialized")) {
-      try {
-        jQuery(root).flexslider({ animation: "fade", slideshow: true, slideshowSpeed: 7000, animationSpeed: 600, controlNav: false, directionNav: true, smoothHeight: true, pauseOnHover: true });
-        root.classList.add("flexslider-initialized");
-        return;
-      } catch (e) {}
-    }
+    if (root.classList.contains("cpb-hero-fallback")) return;
+    if (window.jQuery && jQuery(root).data("flexslider")) return;
     root.classList.add("cpb-hero-fallback");
     var i = 0;
     function show(n) {
@@ -532,13 +527,11 @@ document.documentElement.className += ' js';
       nav.style.display = "";
     }
   }
-  function boot() {
-    patchHeroSlider();
+  document.addEventListener("DOMContentLoaded", function () {
     patchBlankTargets();
     syncNav();
-  }
-  document.addEventListener("DOMContentLoaded", boot);
-  window.addEventListener("load", boot);
+  });
+  window.addEventListener("load", patchHeroSlider);
   MQ.addEventListener("change", syncNav);
 })();
 ;

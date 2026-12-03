@@ -833,7 +833,7 @@ a.latin-soon {
   -webkit-backface-visibility: hidden;
 }
 
-.latin-back { transform: rotateY(180deg); }
+.latin-face.latin-back { transform: rotateY(180deg); }
 
 .latin-face.is-empty { background: transparent; }
 
