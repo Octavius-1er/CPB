@@ -705,53 +705,8 @@ div#sliding-popup {
   text-decoration: underline !important;
 }
 
-/* ── Agenda widget ─────────────────────────────────────────────── */
+/* ── Agenda widget (accueil uniquement) ─────────────────────────── */
 .view-vue-agenda .view-empty { display: none !important; }
-.cpb-ag-ev {
-  padding: 7px 8px 7px 11px;
-  margin-bottom: 5px;
-  background: white;
-  border-radius: 8px;
-  border: 1px solid #e5ebe6;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transition: transform .15s, box-shadow .15s;
-}
-.cpb-ag-ev:hover { transform: translateX(3px); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
-.cpb-ag-date {
-  font-size: .68rem;
-  font-weight: 700;
-  color: #777;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-}
-.cpb-ag-title { font-size: .8rem; color: #1e2e1f; line-height: 1.35; }
-.cpb-ag-empty { font-size: .8rem; color: #999; font-style: italic; padding: 6px 0; }
-.cpb-ag-header {
-  font-size: .72rem;
-  font-weight: 700;
-  color: var(--g);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  margin: 10px 0 5px;
-}
-.cpb-ag-btn {
-  display: block;
-  width: 100%;
-  padding: 7px;
-  margin-top: 10px;
-  background: var(--g);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: .78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background .2s;
-  text-align: center;
-}
-.cpb-ag-btn:hover { background: var(--deeper); }
 
 /* ══════════════════════════════════════════════════════════════════
    ACCUEIL MODÈLE — tout est préfixé body.path-frontpage :
@@ -898,7 +853,9 @@ body.path-frontpage {
 .path-frontpage h1.page-title::after,
 .path-frontpage #block-views-block-vue-actualite-block-1 > h2::after,
 .path-frontpage #block-views-block-vue-article-presse-block-1 > h2::after,
-.path-frontpage .sidebar .block > h2::after {
+.path-frontpage .sidebar .block > h2::after,
+.path-frontpage #block-views-block-vue-agenda-block-1 h2::after,
+.path-frontpage #block-views-block-vue-document-block-1 h2::after {
   content: "";
   position: absolute;
   left: 0;
@@ -944,8 +901,22 @@ body.path-frontpage {
 .cpb-edito-rest > summary::after { content: " ↓"; }
 .cpb-edito-rest[open] > summary { margin-bottom: 14px; }
 .cpb-edito-rest[open] > summary::after { content: " ↑"; }
+.path-frontpage .cpb-edito-sign {
+  margin-top: 20px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--border) !important;
+  color: var(--g) !important;
+  font-size: .92rem !important;
+  line-height: 1.5 !important;
+  max-width: 68ch;
+}
 
 /* ── Actualités : une à la une, puis une liste ── */
+.path-frontpage .view-vue-actualite a.colorbox:not(.js-hide) {
+  display: block;
+  line-height: 0;
+  text-decoration: none !important;
+}
 .path-frontpage #block-views-block-vue-actualite-block-1 { margin-bottom: 48px !important; }
 .path-frontpage .view-vue-actualite .views-row {
   display: grid !important;
@@ -1065,6 +1036,14 @@ body.path-frontpage {
 }
 .path-frontpage .sidebar .block:last-child { border-bottom: none !important; }
 
+.path-frontpage .cpb-ag-header {
+  margin: 0 0 10px !important;
+  font-size: .72rem !important;
+  font-weight: 700 !important;
+  color: #6b776e !important;
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
 .path-frontpage .cpb-ag-ev,
 .path-frontpage .cpb-ag-ev:hover {
   border: none !important;
@@ -1075,8 +1054,25 @@ body.path-frontpage {
   transform: none !important;
   padding: 2px 0 2px 10px !important;
   margin-bottom: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
 }
-.path-frontpage .cpb-ag-header { margin-top: 0 !important; }
+.path-frontpage .cpb-ag-date {
+  font-size: .68rem !important;
+  font-weight: 700 !important;
+  color: #6b776e !important;
+  text-transform: uppercase !important;
+  letter-spacing: .05em !important;
+}
+.path-frontpage .cpb-ag-title { font-size: .84rem !important; color: var(--deeper) !important; line-height: 1.35 !important; }
+.path-frontpage .cpb-ag-empty {
+  font-size: .84rem !important;
+  color: #6b776e !important;
+  font-style: normal !important;
+  padding: 0 0 8px !important;
+  margin: 0 !important;
+}
 .path-frontpage .cpb-ag-btn {
   background: none !important;
   color: var(--g) !important;
@@ -1086,8 +1082,18 @@ body.path-frontpage {
   display: inline-block !important;
   border-bottom: 1px solid var(--g) !important;
   border-radius: 0 !important;
+  font-size: .84rem !important;
+  font-weight: 600 !important;
+  margin-top: 4px !important;
 }
-.path-frontpage .cpb-ag-btn:hover { color: var(--deeper) !important; }
+.path-frontpage .cpb-ag-btn:hover { color: var(--deeper) !important; background: none !important; }
+
+/* Bas de page : même sobriété que le reste de l'accueil */
+.path-frontpage .featured-bottom .view-vue-lien-utile .views-row:hover {
+  transform: none !important;
+  background: rgba(255,255,255,.14) !important;
+}
+.path-frontpage .featured-bottom h2 { white-space: normal !important; }
 
 .path-frontpage #block-views-block-vue-document-block-1 ul { margin: 0 !important; padding: 0 !important; list-style: none !important; }
 .path-frontpage #block-views-block-vue-document-block-1 li { margin: 0 0 10px !important; padding: 0 !important; list-style: none !important; }
@@ -1186,7 +1192,15 @@ body.path-frontpage {
 /* ── Téléphone ── */
 @media (max-width: 767px) {
   .path-frontpage .region-secondary-menu { padding: 8px 12px !important; }
+  .path-frontpage .region-secondary-menu .clearfix {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    text-align: center !important;
+  }
   .path-frontpage #ensemble_telephone { border-left: none !important; padding-left: 0 !important; }
+  .path-frontpage #ensemble_preinscription { margin-top: 4px !important; }
   .path-frontpage .region-header { padding: 8px 12px !important; }
 
   .path-frontpage .highlighted { display: block !important; background: none !important; padding: 0 !important; }

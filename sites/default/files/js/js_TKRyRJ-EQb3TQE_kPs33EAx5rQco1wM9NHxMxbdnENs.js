@@ -527,11 +527,33 @@ document.documentElement.className += ' js';
       nav.style.display = "";
     }
   }
+  function fixColorboxAria() {
+    document.querySelectorAll("a.colorbox").forEach(function (a) {
+      var label = a.getAttribute("aria-label") || "";
+      if (label.charAt(0) === "{" || label.indexOf("&quot;alt&quot;") !== -1) {
+        try {
+          var parsed = JSON.parse(label.replace(/&quot;/g, '"'));
+          if (parsed && parsed.alt) label = parsed.alt;
+        } catch (e) {}
+      }
+      if (!label || label.charAt(0) === "{") {
+        var img = a.querySelector("img");
+        if (img && img.alt) label = img.alt;
+        else if (a.title) label = a.title;
+      }
+      if (label) a.setAttribute("aria-label", label);
+      else a.removeAttribute("aria-label");
+    });
+  }
   document.addEventListener("DOMContentLoaded", function () {
     patchBlankTargets();
+    fixColorboxAria();
     syncNav();
   });
-  window.addEventListener("load", patchHeroSlider);
+  window.addEventListener("load", function () {
+    patchHeroSlider();
+    fixColorboxAria();
+  });
   MQ.addEventListener("change", syncNav);
 })();
 ;
